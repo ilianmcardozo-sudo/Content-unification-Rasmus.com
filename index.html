@@ -35,6 +35,7 @@ th,td{border-right:1px solid var(--g);border-bottom:1px solid var(--g);padding:6
 td{cursor:cell;background:#fff}
 td.sel{box-shadow:inset 0 0 0 2px var(--sel)}
 td.num{text-align:center}
+td:last-child{white-space:pre-line}
 td.pic{padding:5px}
 td.pic button{display:block;width:100%;border:0;padding:0;background:none;cursor:zoom-in}
 td.pic img{display:block;width:100%;aspect-ratio:336/200}
@@ -75,7 +76,7 @@ dialog img{display:block;width:100%}dialog .b{margin-top:10px}
 {
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const IMP=["Alta","Media","Baja"],NO="No aplica",EST=["Propuesto","Por confirmar","Aprobado","Corregido"],EST2=["Sin cambios"];
-const COL=[["imp","Importancia",135],["pagina","Página",150],["link","Link",210],["dato","Dato",145],["img","Imagen",300],["donde","Dónde está (descripción)",200],["hoy","Texto actual",210],["prop","Propuesta",260],["estado","Estado",150],["nota","Nota",230]];
+const COL=[["imp","Importancia",135],["pagina","Página",150],["link","Link",210],["dato","Dato",145],["img","Imagen",300],["donde","Dónde está (descripción)",200],["hoy","Texto actual",210],["prop","Propuesta",260],["estado","Estado",150],["nota","Nota",340]];
 const L="ABCDEFGHIJ",KEY="rasmus-hoja",extra=r=>r.dato==="Sin errores";
 const st={k:"imp",d:1,f:{},q:"",w:{}};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"));delete st.f.id;for(const k in st.f)if(/^(Sin definir|Por revisar|—)$/.test(st.f[k]))delete st.f[k]}catch(e){}
