@@ -186,7 +186,7 @@ $("sheet").addEventListener("scroll",()=>{$("menu").hidden=true});
 addEventListener("claude:export",e=>e.detail.setRows("#t",rows.map(r=>Object.fromEntries(COL.map(([k,n])=>[n,k==="img"?txt(r,k):r[k]])))));
 (async()=>{
   head();widths();icons();$("q").value=st.q;
-  try{rows=await (await fetch("data.json")).json()}catch(e){$("count").textContent="No se pudo cargar la hoja. Recarga la página.";return}
+  try{rows=await (await fetch("data.json",{cache:"no-cache"})).json()}catch(e){$("count").textContent="No se pudo cargar la hoja. Recarga la página.";return}
   for(const r of rows){if(extra(r))r.imp=NO;tr.set(r.id,row(r))}
   render();
   db=window.claude?.use?await window.claude.use("db").catch(()=>null):null;
