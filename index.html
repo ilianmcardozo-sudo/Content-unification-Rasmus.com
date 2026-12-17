@@ -19,9 +19,6 @@ button,input,select{font:inherit;color:inherit}
 .b{height:34px;border:1px solid #bbb;border-radius:3px;background:#fff;padding:0 12px;cursor:pointer}
 .b:disabled{color:#767676;background:var(--h);cursor:default}
 #count{color:#555}
-#fx{display:flex;border-bottom:1px solid var(--g);min-height:34px;background:#fff}
-#ref{flex:0 0 64px;border-right:1px solid var(--g);display:grid;place-items:center;color:#444}
-#val{padding:8px 10px;overflow-wrap:anywhere;max-height:76px;overflow:auto;flex:1}
 #msg{margin:0;padding:8px 12px;background:#fff6dc;border-bottom:1px solid var(--g)}
 #sheet{flex:1;overflow:auto;overscroll-behavior:contain;background:#fff}
 table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:max-content}
@@ -71,7 +68,6 @@ dialog img{display:block;width:100%}dialog .b{margin-top:10px}
 <span id="count" aria-live="polite">Cargando…</span>
 </div>
 <p id="msg" hidden></p>
-<div id="fx"><div id="ref">A1</div><div id="val"></div></div>
 <div id="sheet" tabindex="0" aria-label="Hoja de cálculo"><table id="t"><colgroup id="cg"></colgroup><thead><tr class="abc" id="abc"></tr><tr class="hd" id="hd"></tr></thead><tbody id="tb"></tbody></table></div>
 <div id="menu" hidden></div>
 <dialog id="zoom"><img id="zi" alt=""><button class="b" id="zc" type="button">Cerrar</button></dialog>
@@ -169,9 +165,9 @@ function render(){
 }
 function pick(i,j,go=true){
   document.querySelector("td.sel")?.classList.remove("sel");
-  if(i<0||!view[i]){$("ref").textContent="";$("val").textContent="No hay filas con esos filtros.";cur=[0,j];return}
+  if(i<0||!view[i]){cur=[0,j];return}
   cur=[i,j];const r=view[i],c=tr.get(r.id).children[j+1];c.classList.add("sel");
-  $("ref").textContent=L[j]+(i+2);$("val").textContent=COL[j][0]==="img"?(r.img?"Captura de "+r.pagina:r.sinimg):r[COL[j][0]];
+  
   if(go){const s=$("sheet"),a=c.getBoundingClientRect(),b=s.getBoundingClientRect();
     if(a.top<b.top+64)s.scrollTop-=b.top+64-a.top;else if(a.bottom>b.bottom)s.scrollTop+=Math.min(a.bottom-b.bottom,a.top-b.top-64);
     if(a.left<b.left+44)s.scrollLeft-=b.left+44-a.left;else if(a.right>b.right)s.scrollLeft+=a.right-b.right+16}
