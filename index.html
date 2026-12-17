@@ -42,8 +42,10 @@ td.pic{padding:5px}
 td.pic button{display:block;width:100%;border:0;padding:0;background:none;cursor:zoom-in}
 td.pic img{display:block;width:100%;aspect-ratio:336/200}
 td.it{color:#5c666d;font-style:italic}
-td.dd{padding:0;background:#fcfaf0}
-td.dd select{width:100%;height:44px;border:0;background:transparent;padding:0 6px;cursor:pointer}
+td.dd{position:relative;padding-right:26px;background:#fcfaf0}
+td.dd::after{content:"";position:absolute;right:11px;top:50%;width:6px;height:6px;margin-top:-5px;border:solid #666;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+td.dd select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+td.dd:has(select:focus-visible){box-shadow:inset 0 0 0 2px var(--sel)}
 td a{color:#0563c1}
 #menu{position:fixed;z-index:20;width:270px;background:#fff;border:1px solid #aaa;box-shadow:0 4px 14px #0003;padding:6px;display:flex;flex-direction:column;max-height:min(430px,86vh)}
 #menu>button{text-align:left;border:0;background:none;height:34px;padding:0 10px;cursor:pointer;flex:none}
@@ -139,13 +141,13 @@ function row(r){
       else{c.className="it";c.textContent=r.sinimg||"—"}}
     else if(k==="link"){const a=el("a","",r.link);a.href=r.link;a.target="_blank";a.rel="noopener";c.append(a)}
     else if(k==="estado"||k==="imp"&&!extra(r)){c.className="dd";const s=el("select");s.id=k+"-"+r.id;s.setAttribute("aria-label",(k==="imp"?"Importancia":"Estado")+" de "+r.pagina);
-      for(const o of k==="imp"?IMP:extra(r)?EST2:EST)s.add(new Option(o,o));s.value=r[k];s.addEventListener("change",()=>change(r,k,s.value,true));c.append(s)}
+      for(const o of k==="imp"?IMP:extra(r)?EST2:EST)s.add(new Option(o,o));s.value=r[k];s.addEventListener("change",()=>change(r,k,s.value,true));c.append(el("span","",r[k]),s)}
     else c.textContent=r[k];
     t.append(c);
   }
   return t;
 }
-const sync=r=>{for(const k of["imp","estado"]){const s=tr.get(r.id).querySelector("#"+k+"-"+r.id);if(s)s.value=r[k]}};
+const sync=r=>{for(const k of["imp","estado"]){const s=tr.get(r.id).querySelector("#"+k+"-"+r.id);if(s){s.value=r[k];s.previousSibling.textContent=r[k]}}};
 async function change(r,k,v,u){
   const old=r[k];if(old===v)return;r[k]=v;sync(r);
   last=u?{r,k,old}:null;$("undo").disabled=!u;render();
@@ -192,7 +194,7 @@ addEventListener("claude:export",e=>e.detail.setRows("#t",rows.map(r=>Object.fro
   render();
   db=window.claude?.use?await window.claude.use("db").catch(()=>null):null;
   if(!db){
-    local=true;say("En esta vista, los cambios de importancia y estado se guardan solo en tu navegador.");
+    local=true;
     try{const o=JSON.parse(localStorage.getItem(LOCAL)||"{}");for(const r of rows){const v=o[r.id];if(!v)continue;if(!extra(r)&&IMP.includes(v.imp))r.imp=v.imp;if((extra(r)?EST2:EST).includes(v.estado))r.estado=v.estado;sync(r)}render()}catch(e){}
     return;
   }
