@@ -78,18 +78,18 @@ dialog img{display:block;width:100%}dialog .b{margin-top:10px}
 <script>
 {
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const IMP=["Alta","Media","Baja"],NO="Sin definir",EST=["Propuesto","Por confirmar","Aprobado","Corregido"],EST2=["Por revisar","Sin cambios"];
+const IMP=["Alta","Media","Baja"],NO="No aplica",EST=["Propuesto","Por confirmar","Aprobado","Corregido"],EST2=["Sin cambios"];
 const COL=[["imp","Importancia",135],["pagina","Página",150],["link","Link",210],["dato","Dato",145],["img","Imagen",300],["donde","Dónde está (descripción)",200],["hoy","Texto actual",210],["prop","Propuesta",260],["estado","Estado",150],["nota","Nota",230]];
-const L="ABCDEFGHIJ",KEY="rasmus-hoja",extra=r=>r.dato==="—";
+const L="ABCDEFGHIJ",KEY="rasmus-hoja",extra=r=>r.dato==="Sin errores";
 const st={k:"imp",d:1,f:{},q:"",w:{}};
-try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"));delete st.f.id}catch(e){}
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"));delete st.f.id;for(const k in st.f)if(/^(Sin definir|Por revisar|—)$/.test(st.f[k]))delete st.f[k]}catch(e){}
 const LOCAL="rasmus-cambios";let local=false;
 let rows=[],tr=new Map(),db=null,last=null,view=[],cur=[0,0];
 const norm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const txt=(r,k)=>k==="img"?(r.img?"Con imagen":r.sinimg||"—"):String(r[k]||"(Vacías)");
 const say=t=>{$("msg").textContent=t;$("msg").hidden=!t};
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-const rank=(r,k)=>k==="id"?r.id:k==="imp"?[...IMP,NO].indexOf(r.imp):k==="estado"?[...EST,...EST2].indexOf(r.estado):null;
+const rank=(r,k)=>k==="id"?r.orden:k==="imp"?[...IMP,NO].indexOf(r.imp):k==="estado"?[...EST,...EST2].indexOf(r.estado):null;
 const cmp=k=>(a,b)=>{const x=rank(a,k);return x!=null?x-rank(b,k):txt(a,k).localeCompare(txt(b,k),"es",{numeric:true})};
 
 const widths=()=>{$("cg").replaceChildren(...[44,...COL.map(c=>st.w[c[0]]||c[2])].map(w=>{const c=el("col");c.style.width=w+"px";return c}));$("t").style.width=[...$("cg").children].reduce((s,c)=>s+parseFloat(c.style.width),0)+"px"};
@@ -140,7 +140,7 @@ function row(r){
         b.addEventListener("click",()=>{$("zi").src=i.src;$("zi").alt=i.alt;$("zoom").showModal()});c.append(b)}
       else{c.className="it";c.textContent=r.sinimg||"—"}}
     else if(k==="link"){const a=el("a","",r.link);a.href=r.link;a.target="_blank";a.rel="noopener";c.append(a)}
-    else if(k==="estado"||k==="imp"&&!extra(r)){c.className="dd";const s=el("select");s.id=k+"-"+r.id;s.setAttribute("aria-label",(k==="imp"?"Importancia":"Estado")+" de "+r.pagina);
+    else if((k==="estado"||k==="imp")&&!extra(r)){c.className="dd";const s=el("select");s.id=k+"-"+r.id;s.setAttribute("aria-label",(k==="imp"?"Importancia":"Estado")+" de "+r.pagina);
       for(const o of k==="imp"?IMP:extra(r)?EST2:EST)s.add(new Option(o,o));s.value=r[k];s.addEventListener("change",()=>change(r,k,s.value,true));c.append(el("span","",r[k]),s)}
     else c.textContent=r[k];
     t.append(c);
@@ -158,7 +158,7 @@ async function change(r,k,v,u){
 function render(){
   keep();icons();const q=norm(st.q).trim();
   view=rows.filter(r=>COL.every(([k])=>!st.f[k]||st.f[k].includes(txt(r,k)))&&(!q||norm(COL.map(([k])=>k==="img"?"":r[k]).join(" ")).includes(q)));
-  const f=cmp(st.k);view.sort((a,b)=>f(a,b)*st.d||a.id-b.id);
+  const f=cmp(st.k);view.sort((a,b)=>f(a,b)*st.d||a.orden-b.orden);
   const act=document.activeElement?.id;
   view.forEach((r,i)=>tr.get(r.id).firstChild.textContent=i+2);
   $("tb").replaceChildren(...view.map(r=>tr.get(r.id)));
